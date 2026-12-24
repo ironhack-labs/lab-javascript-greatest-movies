@@ -1,25 +1,114 @@
-// Iteration 1: All directors? - Get the array of all directors.
-// _Bonus_: It seems some of the directors had directed multiple movies so they will pop up multiple times in the array of directors.
-// How could you "clean" a bit this array and make it unified (without duplicates)?
-function getAllDirectors(moviesArray) {}
 
-// Iteration 2: Steven Spielberg. The best? - How many drama movies did STEVEN SPIELBERG direct?
-function howManyMovies(moviesArray) {}
+// Iteration 1: Get all directors
+function getAllDirectors(moviesArray) {
+  return moviesArray.map(movie => movie.director);
+}
 
-// Iteration 3: All scores average - Get the average of all scores with 2 decimals
-function scoresAverage(moviesArray) {}
+// Iteration 2: Count Steven Spielberg's Drama movies
+function howManyMovies(moviesArray) {
+  return moviesArray.filter(movie =>
+    movie.director === "Steven Spielberg" &&
+    movie.genre.includes("Drama")
+  ).length;
+}
 
-// Iteration 4: Drama movies - Get the average of Drama Movies
-function dramaMoviesScore(moviesArray) {}
+// Iteration 3: Calculate the average score of all movies
+function scoresAverage(moviesArray) {
+  if (moviesArray.length === 0) return 0;
 
-// Iteration 5: Ordering by year - Order by year, ascending (in growing order)
-function orderByYear(moviesArray) {}
+  const total = moviesArray.reduce((sum, movie) => {
+    return sum + (Number(movie.score) || 0);
+  }, 0);
 
-// Iteration 6: Alphabetic Order - Order by title and print the first 20 titles
-function orderAlphabetically(moviesArray) {}
+  return Number((total / moviesArray.length).toFixed(2));
+}
 
-// BONUS - Iteration 7: Time Format - Turn duration of the movies from hours to minutes
-function turnHoursToMinutes(moviesArray) {}
+// Iteration 4: Calculate the average score of Drama movies
+function dramaMoviesScore(moviesArray) {
+  const dramaMovies = moviesArray.filter(movie =>
+    movie.genre.includes("Drama")
+  );
 
-// BONUS - Iteration 8: Best yearly score average - Best yearly score average
-function bestYearAvg(moviesArray) {}
+  if (dramaMovies.length === 0) return 0;
+
+  const total = dramaMovies.reduce((sum, movie) => {
+    return sum + (Number(movie.score) || 0);
+  }, 0);
+
+  return Number((total / dramaMovies.length).toFixed(2));
+}
+
+// Iteration 5: Order movies by year
+function orderByYear(moviesArray) {
+  return [...moviesArray].sort((a, b) => {
+    if (a.year !== b.year) {
+      return a.year - b.year;
+    }
+
+    return a.title.localeCompare(b.title);
+  });
+}
+
+// Iteration 6: Return the first 20 movie titles alphabetically
+function orderAlphabetically(moviesArray) {
+  return [...moviesArray]
+    .sort((a, b) => a.title.localeCompare(b.title))
+    .slice(0, 20)
+    .map(movie => movie.title);
+}
+
+// Iteration 7: Convert movie durations into minutes
+function turnHoursToMinutes(moviesArray) {
+  return moviesArray.map(movie => {
+    const hoursMatch = movie.duration.match(/(\d+)\s*h/i);
+    const minutesMatch = movie.duration.match(/(\d+)\s*min/i);
+
+    const hours = hoursMatch ? Number(hoursMatch[1]) : 0;
+    const minutes = minutesMatch ? Number(minutesMatch[1]) : 0;
+
+    return {
+      ...movie,
+      duration: hours * 60 + minutes
+    };
+  });
+}
+
+// Iteration 8: Find the year with the best average score
+function bestYearAvg(moviesArray) {
+  if (moviesArray.length === 0) return null;
+
+  const yearlyScores = moviesArray.reduce((acc, movie) => {
+    if (!acc[movie.year]) {
+      acc[movie.year] = {
+        total: 0,
+        count: 0
+      };
+    }
+
+    acc[movie.year].total += movie.score;
+    acc[movie.year].count++;
+
+    return acc;
+  }, {});
+
+  const years = Object.keys(yearlyScores)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  let bestYear = years[0];
+
+  let bestAverage =
+    yearlyScores[bestYear].total / yearlyScores[bestYear].count;
+
+  for (const year of years) {
+    const average =
+      yearlyScores[year].total / yearlyScores[year].count;
+
+    if (average > bestAverage) {
+      bestAverage = average;
+      bestYear = year;
+    }
+  }
+
+  return `The best year was ${bestYear} with an average score of ${Number(bestAverage.toFixed(2))}`;
+}
